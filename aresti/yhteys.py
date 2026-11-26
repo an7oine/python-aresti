@@ -32,6 +32,8 @@ class AsynkroninenYhteys:
   '''
 
   palvelin: Optional[str] = None
+  aikakatkaisu: Optional[float] = None
+
   debug: bool = False
   mittaa_pyynnot: Optional[bool] = None
 
@@ -50,7 +52,10 @@ class AsynkroninenYhteys:
     # pylint: disable=attribute-defined-outside-init
     async with self._istunto_lukitus:
       if not (istunto_avoinna := self._istunto_avoinna):
-        self._istunto = aiohttp.ClientSession()
+        self._istunto = aiohttp.ClientSession(
+          timeout=aiohttp.ClientTimeout(total=self.aikakatkaisu)
+          if self.aikakatkaisu is not None else aiohttp.helpers.sentinel
+        )
       self._istunto_avoinna = istunto_avoinna + 1
     return self
     # async def __aenter__
